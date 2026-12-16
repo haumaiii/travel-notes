@@ -155,7 +155,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{type=b.datas
 $('#exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(store,null,2)],{type:'application/json'}));a.download='travel-notes-backup.json';a.click()};
 $('#importBtn').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);store.fav=d.fav||{};store.notes=d.notes||{};saveStore();render();alert('備份已匯入')}catch(_){alert('備份檔案格式不正確')}})};
-fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;
+fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{DATA=d;
   const posts=d.items.filter(x=>x.type==='post').length,replies=d.items.filter(x=>x.type==='reply').length;
   const countries=new Set(d.items.map(x=>x.country).filter(c=>c&&c!=='待分類')).size;
   const dates=d.items.map(x=>x.date).filter(Boolean).sort();
