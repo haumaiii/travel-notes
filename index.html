@@ -126,9 +126,9 @@ function render(){
   if(!rows.length){list.innerHTML='<div class="empty">'+(type==='reply'?'回覆還在分批同步中，之後每 3 天增量補上。':'找不到符合的內容，換個關鍵字試試。')+'</div>';$('#more').hidden=true;return}
   list.innerHTML=rows.slice(0,shown).map(it=>{
     const meta=[it.city,it.date,(it.tags||[]).join('，')].filter(Boolean).join(' ／ ');
-    const badges=[it.type==='reply'?'回覆':'貼文',it.country,it.media_type].filter(Boolean).map(b=>'<span class="badge">'+esc(b)+'</span>').join('');
+    const mediaZh={CAROUSEL:'輪播',IMAGE:'照片',VIDEO:'影片',TEXT:''}[it.media_type]||'';
+    const badges=[it.type==='reply'?'回覆':'貼文',it.country==='待分類'?'':it.country,mediaZh].filter(Boolean).map(b=>'<span class="badge">'+esc(b)+'</span>').join('');
     return '<article class="threadRow"><div><small>'+esc(meta)+'</small><h4>'+esc(it.title||'(無標題)')+'</h4>'
-      +(it.text?'<p>'+esc(it.text.slice(0,280))+(it.text.length>280?'…':'')+'</p>':'')
       +'<div class="badges">'+badges+'</div></div>'
       +'<div class="actions">'
       +(it.url?'<a href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer">看 Threads 原文 ↗</a>':'<button disabled>待補原文連結</button>')
@@ -144,7 +144,7 @@ let noteId=null;
 function openNote(id){const it=DATA.items.find(x=>x.id===id);if(!it)return;noteId=id;
   $('#noteTitle').textContent=it.title||'(無標題)';
   $('#noteMeta').textContent=[it.country,it.city,it.date].filter(Boolean).join(' ／ ');
-  $('#noteText').textContent=it.text||'';
+  $('#noteText').textContent='';
   $('#noteInput').value=store.notes[id]||'';
   $('#noteDialog').showModal();}
 $('#noteClose').onclick=()=>$('#noteDialog').close();
@@ -164,7 +164,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;
     +'<div class="stat"><b>'+countries+'</b><small>個國家／地區</small></div>'
     +'<div class="stat"><b>'+(dates[0]||'').slice(0,4)+'–'+(dates[dates.length-1]||'').slice(0,4)+'</b><small>紀錄年份</small></div>';
   $('#syncNote').textContent='最後同步：'+(d.last_sync||'')+'。'+(d.sync_note||'');
-  fillSelect('#country',d.items.map(x=>x.country));
+  fillSelect('#country',d.items.map(x=>x.country).filter(c=>c!=='待分類'));
   fillSelect('#city',d.items.map(x=>x.city));
   fillSelect('#tag',d.items.flatMap(x=>x.tags||[]));
   fillSelect('#year',d.items.map(x=>(x.date||'').slice(0,4)));
