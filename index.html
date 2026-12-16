@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旅途索引｜@haumaiii Threads 搜尋</title>
+<meta name="description" content="旅行紀錄、照片筆記與 Threads 貼文／回覆搜尋索引">
+<style>
+:root{font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#202d25;background:#f7f7f0;--line:#d9dfd1;--green:#254936;--muted:#59675b;--card:#fffefa}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:.58rem .83rem}
+button:hover{border-color:#718a70}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #577653;outline-offset:2px}
+header{border-bottom:1px solid var(--line);background:#fbfbf5;position:sticky;top:0;z-index:5}
+.bar{max-width:1170px;margin:auto;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:inherit}.brand{text-decoration:none;font-weight:780;white-space:nowrap}
+.logo{display:inline-grid;place-items:center;background:var(--green);color:#e9f2dc;border-radius:9px;width:34px;height:34px;margin-right:5px}
+nav{display:flex;gap:5px;flex-wrap:wrap}nav button{border-color:transparent;background:transparent}
+nav button[aria-current=page]{background:#e6eddc;border-color:#a4b59a}
+main{max-width:1170px;padding:24px;margin:auto}
+.hero{position:relative;overflow:hidden;background:#e9efdb;border:1px solid #d5dfca;border-radius:24px;padding:36px 42px}
+.eyebrow{font:700 12px ui-monospace,monospace;letter-spacing:.13em;color:#44634b}
+h1{font-size:clamp(44px,7vw,74px);letter-spacing:-.07em;margin:4px 0 8px}h1 span{color:#638252}
+.hero p{margin:0;line-height:1.65;color:#3f5443}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.stat{background:#fbfbf5;border:1px solid #d5dfca;border-radius:14px;padding:10px 16px}
+.stat b{font-size:22px;color:var(--green)}.stat small{display:block;color:var(--muted)}
+.workspace{margin-top:32px}.sectionHead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+h2{margin:4px 0 0;font-size:28px}#count,small,footer{color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#eeefe6;border-radius:12px}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:0 10px;flex:1;min-width:220px}
+.search input{border:0;background:transparent;width:100%;padding:.58rem 0;outline:none}
+.threadRow{display:flex;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:10px}
+.threadRow h4{margin:4px 0 6px;font-size:18px;line-height:1.45}
+.threadRow p{margin:0;color:#3f5443;line-height:1.65;white-space:pre-wrap}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.badge{font-size:12px;background:#e6eddc;border-radius:999px;padding:2px 9px;color:#35503c}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-content:flex-start;justify-content:flex-end;min-width:150px}
+.actions a{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:.58rem .83rem;text-decoration:none}
+.actions a:hover{border-color:#718a70}.fav[aria-pressed=true]{background:#e6eddc;border-color:#a4b59a}
+.more{display:block;margin:22px auto;padding:.8rem 2rem;background:var(--green);color:#fff;border-color:var(--green)}
+.empty{text-align:center;color:var(--muted);padding:48px 0}
+footer{display:flex;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);margin-top:28px;padding:14px 0;font-size:.85rem}
+footer span{margin-right:auto}
+dialog{width:min(720px,calc(100vw - 32px));border:1px solid var(--line);border-radius:18px;background:var(--card);padding:24px}
+dialog::backdrop{background:rgba(32,45,37,.45)}
+dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+@media(max-width:640px){main{padding:16px}.hero{padding:26px 22px}.threadRow{flex-direction:column}.actions{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="#"><span class="logo">✳</span>旅途索引</a>
+<nav id="tabs">
+<button data-type="all" aria-current="page">全部</button>
+<button data-type="post">Threads 貼文</button>
+<button data-type="reply">Threads 回覆</button>
+<button data-type="fav">☆ 收藏</button>
+</nav>
+</div></header>
+<main>
+<section class="hero">
+<div class="eyebrow">FIELD NOTES / 個人旅行檔案</div>
+<h1>旅途索引<span>。</span></h1>
+<p>去哪裡、怎麼到、花多少。<br>把照片、行程和想寫的貼文放在一起，隨時搜尋 @haumaiii 的 Threads 貼文與回覆。</p>
+<div class="stats" id="stats"></div>
+</section>
+<section class="workspace">
+<div class="sectionHead">
+<div><div class="eyebrow">THREADS INDEX</div><h2>Threads 旅行目錄</h2></div>
+<div><span id="count"></span>　<a href="https://www.threads.com/@haumaiii" target="_blank" rel="noopener noreferrer">＠haumaiii 的 Threads ↗</a></div>
+</div>
+<div class="filters">
+<label class="search">⌕ <input id="q" type="search" placeholder="搜尋關鍵字、國家、城市、標籤…"></label>
+<select id="country"><option value="">國家不限</option></select>
+<select id="city"><option value="">城市不限</option></select>
+<select id="tag"><option value="">標籤不限</option></select>
+<select id="year"><option value="">年份不限</option></select>
+<select id="sort"><option value="new">最新在前</option><option value="old">最舊在前</option></select>
+</div>
+<div id="list"></div>
+<button class="more" id="more" hidden>載入更多</button>
+</section>
+<footer>
+<span id="syncNote">資料同步中</span>
+<button id="exportBtn">匯出備份</button>
+<label><button id="importBtn" type="button">匯入備份</button><input id="importFile" type="file" accept="application/json" hidden></label>
+</footer>
+</main>
+<dialog id="noteDialog">
+<h3 id="noteTitle"></h3>
+<p><small id="noteMeta"></small></p>
+<p id="noteText"></p>
+<label>我的筆記（存在目前瀏覽器）<textarea id="noteInput" placeholder="寫下想補充的想法…"></textarea></label>
+<div class="actions" style="margin-top:14px">
+<button id="noteClose">關閉</button>
+<button id="noteSave" style="background:var(--green);color:#fff">儲存筆記</button>
+</div>
+</dialog>
+<script>
+const $=s=>document.querySelector(s);
+let DATA={items:[]}, type='all', shown=60;
+const store=JSON.parse(localStorage.getItem('travel-notes-store')||'{"fav":{},"notes":{}}');
+const saveStore=()=>localStorage.setItem('travel-notes-store',JSON.stringify(store));
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fillSelect(id,vals,label){const el=$(id);[...new Set(vals.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'zh-Hant')).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)})}
+function filtered(){
+  const q=$('#q').value.trim().toLowerCase(),country=$('#country').value,city=$('#city').value,tag=$('#tag').value,year=$('#year').value;
+  let rows=DATA.items.filter(it=>{
+    if(type==='post'&&it.type!=='post')return false;
+    if(type==='reply'&&it.type!=='reply')return false;
+    if(type==='fav'&&!store.fav[it.id])return false;
+    if(country&&it.country!==country)return false;
+    if(city&&it.city!==city)return false;
+    if(tag&&!(it.tags||[]).includes(tag))return false;
+    if(year&&!(it.date||'').startsWith(year))return false;
+    if(q){const hay=[it.title,it.text,it.country,it.city,(it.tags||[]).join(' '),it.date].join(' ').toLowerCase();if(!q.split(/\s+/).every(w=>hay.includes(w)))return false}
+    return true;
+  });
+  rows.sort((a,b)=>$('#sort').value==='old'?(a.date||'').localeCompare(b.date||''):(b.date||'').localeCompare(a.date||''));
+  return rows;
+}
+function render(){
+  const rows=filtered();
+  $('#count').textContent=rows.length+' 筆';
+  const list=$('#list');
+  if(!rows.length){list.innerHTML='<div class="empty">'+(type==='reply'?'回覆還在分批同步中，之後每 3 天增量補上。':'找不到符合的內容，換個關鍵字試試。')+'</div>';$('#more').hidden=true;return}
+  list.innerHTML=rows.slice(0,shown).map(it=>{
+    const meta=[it.city,it.date,(it.tags||[]).join('，')].filter(Boolean).join(' ／ ');
+    const badges=[it.type==='reply'?'回覆':'貼文',it.country,it.media_type].filter(Boolean).map(b=>'<span class="badge">'+esc(b)+'</span>').join('');
+    return '<article class="threadRow"><div><small>'+esc(meta)+'</small><h4>'+esc(it.title||'(無標題)')+'</h4>'
+      +(it.text?'<p>'+esc(it.text.slice(0,280))+(it.text.length>280?'…':'')+'</p>':'')
+      +'<div class="badges">'+badges+'</div></div>'
+      +'<div class="actions">'
+      +(it.url?'<a href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer">看 Threads 原文 ↗</a>':'<button disabled>待補原文連結</button>')
+      +'<button data-note="'+esc(it.id)+'">查看筆記</button>'
+      +'<button class="fav" data-fav="'+esc(it.id)+'" aria-pressed="'+!!store.fav[it.id]+'">'+(store.fav[it.id]?'★ 已收藏':'☆ 收藏')+'</button>'
+      +'</div></article>';
+  }).join('');
+  $('#more').hidden=rows.length<=shown;
+  list.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const id=b.dataset.fav;store.fav[id]=!store.fav[id];if(!store.fav[id])delete store.fav[id];saveStore();render()});
+  list.querySelectorAll('[data-note]').forEach(b=>b.onclick=()=>openNote(b.dataset.note));
+}
+let noteId=null;
+function openNote(id){const it=DATA.items.find(x=>x.id===id);if(!it)return;noteId=id;
+  $('#noteTitle').textContent=it.title||'(無標題)';
+  $('#noteMeta').textContent=[it.country,it.city,it.date].filter(Boolean).join(' ／ ');
+  $('#noteText').textContent=it.text||'';
+  $('#noteInput').value=store.notes[id]||'';
+  $('#noteDialog').showModal();}
+$('#noteClose').onclick=()=>$('#noteDialog').close();
+$('#noteSave').onclick=()=>{if(noteId){store.notes[noteId]=$('#noteInput').value;saveStore()}$('#noteDialog').close()};
+$('#more').onclick=()=>{shown+=60;render()};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{type=b.dataset.type;shown=60;document.querySelectorAll('#tabs button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');render()});
+['q','country','city','tag','year','sort'].forEach(id=>$('#'+id).addEventListener('input',()=>{shown=60;render()}));
+$('#exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(store,null,2)],{type:'application/json'}));a.download='travel-notes-backup.json';a.click()};
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);store.fav=d.fav||{};store.notes=d.notes||{};saveStore();render();alert('備份已匯入')}catch(_){alert('備份檔案格式不正確')}})};
+fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;
+  const posts=d.items.filter(x=>x.type==='post').length,replies=d.items.filter(x=>x.type==='reply').length;
+  const countries=new Set(d.items.map(x=>x.country).filter(c=>c&&c!=='待分類')).size;
+  const dates=d.items.map(x=>x.date).filter(Boolean).sort();
+  $('#stats').innerHTML='<div class="stat"><b>'+posts+'</b><small>篇貼文</small></div>'
+    +'<div class="stat"><b>'+replies+'</b><small>則回覆</small></div>'
+    +'<div class="stat"><b>'+countries+'</b><small>個國家／地區</small></div>'
+    +'<div class="stat"><b>'+(dates[0]||'').slice(0,4)+'–'+(dates[dates.length-1]||'').slice(0,4)+'</b><small>紀錄年份</small></div>';
+  $('#syncNote').textContent='最後同步：'+(d.last_sync||'')+'。'+(d.sync_note||'');
+  fillSelect('#country',d.items.map(x=>x.country));
+  fillSelect('#city',d.items.map(x=>x.city));
+  fillSelect('#tag',d.items.flatMap(x=>x.tags||[]));
+  fillSelect('#year',d.items.map(x=>(x.date||'').slice(0,4)));
+  render();
+}).catch(()=>{$('#list').innerHTML='<div class="empty">資料載入失敗，請重新整理。</div>'});
+</script>
+</body>
+</html>
