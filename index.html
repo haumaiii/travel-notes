@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>旅途索引｜@haumaiii Threads 搜尋</title>
-<meta name="description" content="旅行紀錄、照片筆記與 Threads 貼文／回覆搜尋索引">
+<meta name="description" content="旅行紀錄、照片筆記與 Threads 貼文搜尋索引">
 <style>
 :root{font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#202d25;background:#f7f7f0;--line:#d9dfd1;--green:#254936;--muted:#59675b;--card:#fffefa}
 *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}
@@ -51,9 +51,7 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 <header><div class="bar">
 <a class="brand" href="#"><span class="logo">✳</span>旅途索引</a>
 <nav id="tabs">
-<button data-type="all" aria-current="page">全部</button>
-<button data-type="post">Threads 貼文</button>
-<button data-type="reply">Threads 回覆</button>
+<button data-type="post" aria-current="page">Threads 貼文</button>
 <button data-type="fav">☆ 收藏</button>
 </nav>
 </div></header>
@@ -61,7 +59,7 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 <section class="hero">
 <div class="eyebrow">FIELD NOTES / 個人旅行檔案</div>
 <h1>旅途索引<span>。</span></h1>
-<p>去哪裡、怎麼到、花多少。<br>把照片、行程和想寫的貼文放在一起，隨時搜尋 @haumaiii 的 Threads 貼文與回覆。</p>
+<p>去哪裡、怎麼到、花多少。<br>把照片、行程和想寫的貼文放在一起，隨時搜尋 @haumaiii 的 Threads 貼文。</p>
 <div class="stats" id="stats"></div>
 </section>
 <section class="workspace">
@@ -98,7 +96,7 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 </dialog>
 <script>
 const $=s=>document.querySelector(s);
-let DATA={items:[]}, type='all', shown=60;
+let DATA={items:[]}, type='post', shown=60;
 const store=JSON.parse(localStorage.getItem('travel-notes-store')||'{"fav":{},"notes":{}}');
 const saveStore=()=>localStorage.setItem('travel-notes-store',JSON.stringify(store));
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -160,7 +158,6 @@ fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D
   const countries=new Set(d.items.map(x=>x.country).filter(c=>c&&c!=='待分類')).size;
   const dates=d.items.map(x=>x.date).filter(Boolean).sort();
   $('#stats').innerHTML='<div class="stat"><b>'+posts+'</b><small>篇貼文</small></div>'
-    +'<div class="stat"><b>'+replies+'</b><small>則回覆</small></div>'
     +'<div class="stat"><b>'+countries+'</b><small>個國家／地區</small></div>'
     +'<div class="stat"><b>'+(dates[0]||'').slice(0,4)+'–'+(dates[dates.length-1]||'').slice(0,4)+'</b><small>紀錄年份</small></div>';
   $('#syncNote').textContent='最後同步：'+(d.last_sync||'')+'。'+(d.sync_note||'');
