@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>旅途索引｜@haumaiii Threads 搜尋</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500&family=Inter:wght@500;600&display=swap">
 <meta name="description" content="旅行紀錄、照片筆記與 Threads 貼文搜尋索引">
 <style>
-:root{font-family:system-ui,"Microsoft JhengHei",sans-serif;color:#202d25;background:#f7f7f0;--line:#d9dfd1;--green:#254936;--muted:#59675b;--card:#fffefa}
+:root{font-family:'Noto Sans TC',system-ui,"Microsoft JhengHei",sans-serif;color:#202d25;background:#f7f7f0;--line:#d9dfd1;--green:#254936;--muted:#59675b;--card:#fffefa}
 *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit;color:inherit}
 button,select{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:.58rem .83rem}
 button:hover{border-color:#718a70}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #577653;outline-offset:2px}
@@ -17,14 +18,14 @@ a{color:inherit}.brand{text-decoration:none;font-weight:780;white-space:nowrap}
 nav{display:flex;gap:5px;flex-wrap:wrap}nav button{border-color:transparent;background:transparent}
 nav button[aria-current=page]{background:#e6eddc;border-color:#a4b59a}
 main{max-width:1170px;padding:24px;margin:auto}
-.hero{position:relative;overflow:hidden;background:#e9efdb;border:1px solid #d5dfca;border-radius:24px;padding:36px 42px}
-.eyebrow{font:700 12px ui-monospace,monospace;letter-spacing:.13em;color:#44634b}
-h1{font-size:clamp(44px,7vw,74px);letter-spacing:-.07em;margin:4px 0 8px}h1 span{color:#638252}
-.hero p{margin:0;line-height:1.65;color:#3f5443}
-.routeMap{position:absolute;right:0;top:0;height:100%;width:46%;opacity:.85;pointer-events:none}.hero>*{position:relative;z-index:1}.hero>.routeMap{position:absolute;z-index:0}
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#f3f6e6,#e2ecd2);border:1px solid #d5dfca;border-radius:24px;padding:56px 64px;min-height:440px;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{font:600 12px 'Inter',sans-serif;letter-spacing:.22em;color:#4f7a5f}
+h1{font:700 clamp(48px,7vw,80px)/1.05 'Noto Serif TC',serif;letter-spacing:.04em;margin:10px 0 14px;color:#1f3a2d}h1 span{color:#638252}
+.hero p{margin:0;font-size:17px;line-height:1.75;color:#46604f;max-width:560px}
+.routeMap{position:absolute;right:24px;bottom:24px;width:min(520px,46%);pointer-events:none}.hero>*{position:relative;z-index:1}.hero>.routeMap{position:absolute;z-index:0}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.stat{background:#fbfbf5;border:1px solid #d5dfca;border-radius:14px;padding:10px 16px}
-.stat b{font-size:22px;color:var(--green)}.stat small{display:block;color:var(--muted)}
+.stat{background:rgba(255,255,255,.65);border-radius:16px;padding:12px 20px;color:#1f3a2d}
+.stat b{font:600 28px/1.1 'Noto Serif TC',serif;color:#1f3a2d}.stat small{display:block;color:var(--muted)}
 .workspace{margin-top:32px}.sectionHead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 h2{margin:4px 0 0;font-size:28px}#count,small,footer{color:var(--muted)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#eeefe6;border-radius:12px}
@@ -52,7 +53,7 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 .trip .route{color:#3f5443;line-height:1.65;margin:0}
 .trip .when{font-weight:700;color:var(--green)}
 @media(max-width:640px){.trips{grid-template-columns:1fr}}
-@media(max-width:820px){.routeMap{display:none}}
+@media(max-width:900px){.hero{padding:36px 28px;min-height:0}.routeMap{position:relative;right:auto;bottom:auto;width:100%;margin-top:20px}}
 @media(max-width:640px){main{padding:16px}.hero{padding:26px 22px}.threadRow{flex-direction:column}.actions{justify-content:flex-start}}
 </style>
 </head>
@@ -66,11 +67,11 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 </div></header>
 <main>
 <section class="hero">
-<div class="eyebrow">FIELD NOTES / 個人旅行檔案</div>
-<h1>旅途索引<span>。</span></h1>
+<div class="eyebrow">FIELD NOTES · 個人旅行檔案</div>
+<h1>旅途索引</h1>
 <p>去哪裡、怎麼到、花多少。<br>把照片、行程和想寫的貼文放在一起，隨時搜尋 @haumaiii 的 Threads 貼文。</p>
 <div class="stats" id="stats"></div>
-<svg class="routeMap" viewBox="0 0 520 300" aria-hidden="true"><defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#cdd9bd" stroke-width="1"/></pattern></defs><rect width="520" height="300" fill="url(#grid)"/><path d="M70 240 C150 260 190 90 280 70 C360 52 390 230 470 190" fill="none" stroke="#44634b" stroke-width="2.5" stroke-dasharray="7 8"/><circle cx="70" cy="240" r="9" fill="#254936"/><circle cx="280" cy="70" r="9" fill="#254936"/><circle cx="470" cy="190" r="9" fill="#254936"/><text x="38" y="212" font-size="15" letter-spacing="3" fill="#44634b">MEXICO</text><text x="238" y="42" font-size="15" letter-spacing="3" fill="#44634b">EUROPE</text><text x="428" y="162" font-size="15" letter-spacing="3" fill="#44634b">EGYPT</text></svg>
+<svg class="routeMap" viewBox="0 0 520 330" role="img" aria-label="墨西哥、歐洲、埃及的旅行路線"><circle cx="420" cy="62" r="34" fill="#f2c879"/><path d="M0 250 C90 190 170 230 260 200 S420 150 520 200 V330 H0Z" fill="#c7dbb3"/><path d="M0 285 C110 230 200 280 300 250 S450 220 520 255 V330 H0Z" fill="#9dbf92"/><path d="M0 315 C120 280 230 315 340 292 S470 280 520 300 V330 H0Z" fill="#6f9a7c"/><path d="M70 262 C140 90 230 60 280 120 S400 190 450 200" fill="none" stroke="#1f3a2d" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/><g fill="#c8693f" stroke="#fff" stroke-width="3"><circle cx="70" cy="262" r="9"/><circle cx="280" cy="120" r="9"/><circle cx="450" cy="200" r="9"/></g><g font-family="Inter,sans-serif" font-weight="600" font-size="12" letter-spacing="3" fill="#1f3a2d"><text x="70" y="242" text-anchor="middle">MEXICO</text><text x="280" y="98" text-anchor="middle">EUROPE</text><text x="450" y="180" text-anchor="middle">EGYPT</text></g></svg>
 </section>
 <section class="workspace" id="places">
 <div class="sectionHead">
