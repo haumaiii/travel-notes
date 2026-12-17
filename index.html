@@ -44,6 +44,13 @@ footer span{margin-right:auto}
 dialog{width:min(720px,calc(100vw - 32px));border:1px solid var(--line);border-radius:18px;background:var(--card);padding:24px}
 dialog::backdrop{background:rgba(32,45,37,.45)}
 dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:14px}
+.trip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:left;width:100%}
+.trip:hover{border-color:#718a70}.trip small{letter-spacing:.04em}
+.trip h3{margin:6px 0 8px;font-size:22px}
+.trip .route{color:#3f5443;line-height:1.65;margin:0}
+.trip .when{font-weight:700;color:var(--green)}
+@media(max-width:640px){.trips{grid-template-columns:1fr}}
 @media(max-width:640px){main{padding:16px}.hero{padding:26px 22px}.threadRow{flex-direction:column}.actions{justify-content:flex-start}}
 </style>
 </head>
@@ -62,9 +69,17 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 <p>去哪裡、怎麼到、花多少。<br>把照片、行程和想寫的貼文放在一起，隨時搜尋 @haumaiii 的 Threads 貼文。</p>
 <div class="stats" id="stats"></div>
 </section>
-<section class="workspace">
+<section class="workspace" id="places">
 <div class="sectionHead">
-<div><div class="eyebrow">THREADS INDEX</div><h2>Threads 旅行目錄</h2></div>
+<div><div class="eyebrow">01 / PLACES</div><h2>去過哪裡</h2></div>
+<div><small>依貼文日期整理，點卡片看該地區貼文</small></div>
+</div>
+<div class="trips" id="trips"></div>
+<button class="more" id="moreTrips" hidden>顯示全部旅程</button>
+</section>
+<section class="workspace" id="threadsIndex">
+<div class="sectionHead">
+<div><div class="eyebrow">02 / THREADS INDEX</div><h2>Threads 旅行目錄</h2></div>
 <div><span id="count"></span>　<a href="https://www.threads.com/@haumaiii" target="_blank" rel="noopener noreferrer">＠haumaiii 的 Threads ↗</a></div>
 </div>
 <div class="filters">
@@ -153,6 +168,47 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{type=b.datas
 $('#exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(store,null,2)],{type:'application/json'}));a.download='travel-notes-backup.json';a.click()};
 $('#importBtn').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);store.fav=d.fav||{};store.notes=d.notes||{};saveStore();render();alert('備份已匯入')}catch(_){alert('備份檔案格式不正確')}})};
+
+function renderTrips(){
+  const posts=DATA.items.filter(x=>x.type==='post'&&x.date&&!['台灣','日常','待分類'].includes(x.country));
+  const by={};posts.forEach(x=>{(by[x.country]=by[x.country]||[]).push(x)});
+  let trips=[];
+  Object.entries(by).forEach(([country,items])=>{
+    items.sort((a,b)=>a.date.localeCompare(b.date));
+    let cur=[items[0]];
+    items.slice(1).forEach(x=>{
+      if((new Date(x.date)-new Date(cur[cur.length-1].date))/864e5>90){trips.push([country,cur]);cur=[x]}else cur.push(x);
+    });
+    trips.push([country,cur]);
+  });
+  trips=trips.filter(([,items])=>items.length>=3).sort((a,b)=>b[1][b[1].length-1].date.localeCompare(a[1][a[1].length-1].date));
+  const fmt=d=>d.slice(0,4)+' 年 '+Number(d.slice(5,7))+' 月';
+  const card=([country,items])=>{
+    const cities=[];items.forEach(x=>{if(x.city&&!cities.includes(x.city))cities.push(x.city)});
+    const tags=[...new Set(items.flatMap(x=>x.tags||[]))].slice(0,4);
+    const when=fmt(items[0].date)===fmt(items[items.length-1].date)?fmt(items[0].date):fmt(items[0].date)+' – '+fmt(items[items.length-1].date);
+    return '<button class="trip" data-country="'+esc(country)+'"><small>'+esc(country)+(cities.length?' ／ '+esc(cities[0]):'')+'</small>'
+      +'<h3>'+esc(country)+'</h3>'
+      +'<p class="route"><span class="when">'+when+'</span>・'+items.length+' 篇貼文</p>'
+      +(cities.length?'<p class="route">'+cities.slice(0,6).map(esc).join(' → ')+'</p>':'')
+      +(tags.length?'<div class="badges">'+tags.map(t=>'<span class="badge">'+esc(t)+'</span>').join('')+'</div>':'')
+      +'</button>';
+  };
+  const box=$('#trips');
+  box.innerHTML=trips.slice(0,12).map(card).join('');
+  const btn=$('#moreTrips');
+  btn.hidden=trips.length<=12;
+  btn.onclick=()=>{box.innerHTML=trips.map(card).join('');btn.hidden=true;bindTrips()};
+  bindTrips();
+  function bindTrips(){box.querySelectorAll('[data-country]').forEach(b=>b.onclick=()=>{
+    type='post';shown=60;
+    document.querySelectorAll('#tabs button').forEach(x=>x.removeAttribute('aria-current'));
+    document.querySelector('#tabs [data-type=post]').setAttribute('aria-current','page');
+    $('#country').value=b.dataset.country;render();
+    document.getElementById('threadsIndex').scrollIntoView({behavior:'smooth'});
+  })}
+}
+
 fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{DATA=d;
   const posts=d.items.filter(x=>x.type==='post').length,replies=d.items.filter(x=>x.type==='reply').length;
   const countries=new Set(d.items.map(x=>x.country).filter(c=>c&&c!=='待分類')).size;
@@ -165,6 +221,7 @@ fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D
   fillSelect('#city',d.items.map(x=>x.city));
   fillSelect('#tag',d.items.flatMap(x=>x.tags||[]));
   fillSelect('#year',d.items.map(x=>(x.date||'').slice(0,4)));
+  renderTrips();
   render();
 }).catch(()=>{$('#list').innerHTML='<div class="empty">資料載入失敗，請重新整理。</div>'});
 </script>
