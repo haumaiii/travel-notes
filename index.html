@@ -21,6 +21,7 @@ main{max-width:1170px;padding:24px;margin:auto}
 .eyebrow{font:700 12px ui-monospace,monospace;letter-spacing:.13em;color:#44634b}
 h1{font-size:clamp(44px,7vw,74px);letter-spacing:-.07em;margin:4px 0 8px}h1 span{color:#638252}
 .hero p{margin:0;line-height:1.65;color:#3f5443}
+.routeMap{position:absolute;right:0;top:0;height:100%;width:46%;opacity:.85;pointer-events:none}.hero>*{position:relative;z-index:1}.hero>.routeMap{position:absolute;z-index:0}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .stat{background:#fbfbf5;border:1px solid #d5dfca;border-radius:14px;padding:10px 16px}
 .stat b{font-size:22px;color:var(--green)}.stat small{display:block;color:var(--muted)}
@@ -51,6 +52,7 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 .trip .route{color:#3f5443;line-height:1.65;margin:0}
 .trip .when{font-weight:700;color:var(--green)}
 @media(max-width:640px){.trips{grid-template-columns:1fr}}
+@media(max-width:820px){.routeMap{display:none}}
 @media(max-width:640px){main{padding:16px}.hero{padding:26px 22px}.threadRow{flex-direction:column}.actions{justify-content:flex-start}}
 </style>
 </head>
@@ -58,8 +60,8 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 <header><div class="bar">
 <a class="brand" href="#"><span class="logo">✳</span>旅途索引</a>
 <nav id="tabs">
-<button data-type="post" aria-current="page">Threads 貼文</button>
-<button data-type="fav">☆ 收藏</button>
+<button data-view="places" aria-current="page">旅行紀錄</button>
+<button data-view="posts">Threads 貼文</button>
 </nav>
 </div></header>
 <main>
@@ -68,6 +70,7 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 <h1>旅途索引<span>。</span></h1>
 <p>去哪裡、怎麼到、花多少。<br>把照片、行程和想寫的貼文放在一起，隨時搜尋 @haumaiii 的 Threads 貼文。</p>
 <div class="stats" id="stats"></div>
+<svg class="routeMap" viewBox="0 0 520 300" aria-hidden="true"><defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#cdd9bd" stroke-width="1"/></pattern></defs><rect width="520" height="300" fill="url(#grid)"/><path d="M70 240 C150 260 190 90 280 70 C360 52 390 230 470 190" fill="none" stroke="#44634b" stroke-width="2.5" stroke-dasharray="7 8"/><circle cx="70" cy="240" r="9" fill="#254936"/><circle cx="280" cy="70" r="9" fill="#254936"/><circle cx="470" cy="190" r="9" fill="#254936"/><text x="38" y="212" font-size="15" letter-spacing="3" fill="#44634b">MEXICO</text><text x="238" y="42" font-size="15" letter-spacing="3" fill="#44634b">EUROPE</text><text x="428" y="162" font-size="15" letter-spacing="3" fill="#44634b">EGYPT</text></svg>
 </section>
 <section class="workspace" id="places">
 <div class="sectionHead">
@@ -77,7 +80,7 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 <div class="trips" id="trips"></div>
 <button class="more" id="moreTrips" hidden>顯示全部旅程</button>
 </section>
-<section class="workspace" id="threadsIndex">
+<section class="workspace" id="threadsIndex" hidden>
 <div class="sectionHead">
 <div><div class="eyebrow">THREADS INDEX</div><h2>Threads 旅行目錄</h2></div>
 <div><span id="count"></span>　<a href="https://www.threads.com/@haumaiii" target="_blank" rel="noopener noreferrer">＠haumaiii 的 Threads ↗</a></div>
@@ -88,6 +91,7 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 <select id="city"><option value="">城市不限</option></select>
 <select id="tag"><option value="">標籤不限</option></select>
 <select id="year"><option value="">年份不限</option></select>
+<button id="favOnly" aria-pressed="false">☆ 收藏</button>
 <select id="sort"><option value="new">最新在前</option><option value="old">最舊在前</option></select>
 </div>
 <div id="list"></div>
@@ -111,7 +115,7 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 </dialog>
 <script>
 const $=s=>document.querySelector(s);
-let DATA={items:[]}, type='post', shown=60;
+let DATA={items:[]}, favOnly=false, shown=60;
 const store=JSON.parse(localStorage.getItem('travel-notes-store')||'{"fav":{},"notes":{}}');
 const saveStore=()=>localStorage.setItem('travel-notes-store',JSON.stringify(store));
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -119,9 +123,8 @@ function fillSelect(id,vals,label){const el=$(id);[...new Set(vals.filter(Boolea
 function filtered(){
   const q=$('#q').value.trim().toLowerCase(),country=$('#country').value,city=$('#city').value,tag=$('#tag').value,year=$('#year').value;
   let rows=DATA.items.filter(it=>{
-    if(type==='post'&&it.type!=='post')return false;
-    if(type==='reply'&&it.type!=='reply')return false;
-    if(type==='fav'&&!store.fav[it.id])return false;
+    if(it.type!=='post')return false;
+    if(favOnly&&!store.fav[it.id])return false;
     if(country&&it.country!==country)return false;
     if(city&&it.city!==city)return false;
     if(tag&&!(it.tags||[]).includes(tag))return false;
@@ -136,7 +139,7 @@ function render(){
   const rows=filtered();
   $('#count').textContent=rows.length+' 筆';
   const list=$('#list');
-  if(!rows.length){list.innerHTML='<div class="empty">'+(type==='reply'?'回覆還在分批同步中，之後每 3 天增量補上。':'找不到符合的內容，換個關鍵字試試。')+'</div>';$('#more').hidden=true;return}
+  if(!rows.length){list.innerHTML='<div class="empty">找不到符合的內容，換個關鍵字試試。</div>';$('#more').hidden=true;return}
   list.innerHTML=rows.slice(0,shown).map(it=>{
     const meta=[it.city,it.date,(it.tags||[]).join('，')].filter(Boolean).join(' ／ ');
     const mediaZh={CAROUSEL:'輪播',IMAGE:'照片',VIDEO:'影片',TEXT:''}[it.media_type]||'';
@@ -163,7 +166,15 @@ function openNote(id){const it=DATA.items.find(x=>x.id===id);if(!it)return;noteI
 $('#noteClose').onclick=()=>$('#noteDialog').close();
 $('#noteSave').onclick=()=>{if(noteId){store.notes[noteId]=$('#noteInput').value;saveStore()}$('#noteDialog').close()};
 $('#more').onclick=()=>{shown+=60;render()};
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{type=b.dataset.type;shown=60;document.querySelectorAll('#tabs button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');render()});
+function showView(view){
+  document.querySelectorAll('#tabs button').forEach(x=>x.removeAttribute('aria-current'));
+  document.querySelector('#tabs [data-view='+view+']').setAttribute('aria-current','page');
+  $('#places').hidden=view!=='places';
+  $('#threadsIndex').hidden=view!=='posts';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+$('#favOnly').onclick=()=>{favOnly=!favOnly;$('#favOnly').setAttribute('aria-pressed',favOnly);$('#favOnly').textContent=favOnly?'★ 收藏':'☆ 收藏';shown=60;render()};
 ['q','country','city','tag','year','sort'].forEach(id=>$('#'+id).addEventListener('input',()=>{shown=60;render()}));
 $('#exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(store,null,2)],{type:'application/json'}));a.download='travel-notes-backup.json';a.click()};
 $('#importBtn').onclick=()=>$('#importFile').click();
@@ -201,11 +212,7 @@ function renderTrips(){
   btn.onclick=()=>{box.innerHTML=trips.map(card).join('');btn.hidden=true;bindTrips()};
   bindTrips();
   function bindTrips(){box.querySelectorAll('[data-country]').forEach(b=>b.onclick=()=>{
-    type='post';shown=60;
-    document.querySelectorAll('#tabs button').forEach(x=>x.removeAttribute('aria-current'));
-    document.querySelector('#tabs [data-type=post]').setAttribute('aria-current','page');
-    $('#country').value=b.dataset.country;render();
-    document.getElementById('threadsIndex').scrollIntoView({behavior:'smooth'});
+    shown=60;$('#country').value=b.dataset.country;render();showView('posts');
   })}
 }
 
