@@ -182,7 +182,7 @@ function renderTrips(){
     trips.push([country,cur]);
   });
   trips=trips.filter(([,items])=>items.length>=3).sort((a,b)=>b[1][b[1].length-1].date.localeCompare(a[1][a[1].length-1].date));
-  const fmt=d=>d.slice(0,4)+' 年 '+Number(d.slice(5,7))+' 月';
+  const fmt=d=>d.slice(0,4)+' 年';
   const card=([country,items])=>{
     const cities=[];items.forEach(x=>{if(x.city&&!cities.includes(x.city))cities.push(x.city)});
     const tags=[...new Set(items.flatMap(x=>x.tags||[]))].slice(0,4);
