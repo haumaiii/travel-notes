@@ -18,18 +18,18 @@ a{color:inherit}.brand{text-decoration:none;font-weight:780;white-space:nowrap}
 nav{display:flex;gap:5px;flex-wrap:wrap}nav button{border-color:transparent;background:transparent}
 nav button[aria-current=page]{background:#e6eddc;border-color:#a4b59a}
 main{max-width:1170px;padding:24px;margin:auto}
-.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#f3f6e6,#e2ecd2);border:1px solid #d5dfca;border-radius:24px;padding:28px 40px;min-height:240px;display:flex;flex-direction:column;justify-content:center}
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#f3f6e6,#e2ecd2);border:1px solid #d5dfca;border-radius:24px;padding:36px 44px;min-height:234px;display:flex;align-items:center}
 .eyebrow{font:600 12px 'Inter',sans-serif;letter-spacing:.22em;color:#4f7a5f}
-h1{font:700 clamp(38px,4.5vw,48px)/1.05 'Noto Serif TC',serif;letter-spacing:.04em;margin:10px 0 14px;color:#1f3a2d}h1 span{color:#638252}
+h1{font:700 58px/1.05 'Noto Serif TC',serif;letter-spacing:.04em;margin:10px 0 14px;color:#1f3a2d}h1 span{color:#638252}
 .hero p{margin:0;font-size:15px;line-height:1.65;color:#46604f;max-width:560px}
-.routeMap{position:absolute;right:24px;bottom:24px;width:min(380px,40%);pointer-events:none}.hero>*{position:relative;z-index:1}.hero>.routeMap{position:absolute;z-index:0}
+.routeMap{position:absolute;right:0;top:0;width:480px;height:100%;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}.hero>*{position:relative;z-index:1}.hero>.routeMap{position:absolute;z-index:0}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .stat{background:rgba(255,255,255,.65);border-radius:16px;padding:8px 16px;color:#1f3a2d}
 .stat b{font:600 20px/1.1 'Noto Serif TC',serif;color:#1f3a2d}.stat small{display:block;color:var(--muted)}
 .workspace{margin-top:32px}.sectionHead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 h2{margin:4px 0 0;font-size:28px}#count,small,footer{color:var(--muted)}
-.filters{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#eeefe6;border-radius:12px}
-.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:0 10px;flex:1;min-width:220px}
+.filters{display:flex;gap:8px;flex-wrap:nowrap;padding:12px;background:#eeefe6;border-radius:12px}.filters select{flex:0 1 132px;min-width:0}.filters #favOnly{flex:0 0 auto}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:0 10px;flex:1 1 auto;min-width:0}
 .search input{border:0;background:transparent;width:100%;padding:.58rem 0;outline:none}
 .threadRow{display:flex;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:10px}
 .threadRow h4{margin:4px 0 6px;font-size:18px;line-height:1.45}
@@ -53,8 +53,8 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 .trip .route{color:#3f5443;line-height:1.65;margin:0}
 .trip .when{font-weight:700;color:var(--green)}
 @media(max-width:640px){.trips{grid-template-columns:1fr}}
-@media(max-width:900px){.hero{padding:36px 28px;min-height:0}.routeMap{position:relative;right:auto;bottom:auto;width:100%;margin-top:20px}}
-@media(max-width:640px){main{padding:16px}.hero{padding:26px 22px}.threadRow{flex-direction:column}.actions{justify-content:flex-start}}
+@media(max-width:720px){.hero{padding:28px 24px}h1{font-size:44px}.routeMap{opacity:.35;width:100%}}
+@media(max-width:640px){main{padding:14px}.bar{padding:10px 14px}nav button{padding:.5rem .7rem}.threadRow{flex-direction:column}.actions{justify-content:flex-start;min-width:0}.filters{display:grid;grid-template-columns:1fr 1fr}.filters .search{grid-column:1/-1}.filters select{width:100%}h2{font-size:24px}.trip{padding:16px}}
 </style>
 </head>
 <body>
@@ -70,8 +70,7 @@ dialog textarea{width:100%;min-height:140px;border:1px solid var(--line);border-
 <div class="eyebrow">FIELD NOTES · 個人旅行檔案</div>
 <h1>旅途索引</h1>
 <p>去哪裡、怎麼到、花多少<br>把照片、行程和想寫的貼文放在一起<br>隨時搜尋 @haumaiii 的 Threads 貼文</p>
-<div class="stats" id="stats"></div>
-<svg class="routeMap" viewBox="0 0 520 330" role="img" aria-label="墨西哥、歐洲、埃及的旅行路線"><circle cx="420" cy="62" r="34" fill="#f2c879"/><path d="M0 250 C90 190 170 230 260 200 S420 150 520 200 V330 H0Z" fill="#c7dbb3"/><path d="M0 285 C110 230 200 280 300 250 S450 220 520 255 V330 H0Z" fill="#9dbf92"/><path d="M0 315 C120 280 230 315 340 292 S470 280 520 300 V330 H0Z" fill="#6f9a7c"/><path d="M70 262 C140 90 230 60 280 120 S400 190 450 200" fill="none" stroke="#1f3a2d" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/><g fill="#c8693f" stroke="#fff" stroke-width="3"><circle cx="70" cy="262" r="9"/><circle cx="280" cy="120" r="9"/><circle cx="450" cy="200" r="9"/></g><g font-family="Inter,sans-serif" font-weight="600" font-size="12" letter-spacing="3" fill="#1f3a2d"><text x="70" y="242" text-anchor="middle">MEXICO</text><text x="280" y="98" text-anchor="middle">EUROPE</text><text x="450" y="180" text-anchor="middle">EGYPT</text></g></svg>
+<svg class="routeMap" viewBox="0 0 480 234" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="墨西哥、歐洲、埃及的旅行路線"><circle cx="400" cy="44" r="24" fill="#f2c879"/><path d="M0 165 C70 130 130 160 190 140 S320 105 480 140 V234 H0Z" fill="#c7dbb3"/><path d="M0 190 C80 155 140 190 220 172 S360 150 480 176 V234 H0Z" fill="#9dbf92"/><path d="M0 215 C90 190 170 215 250 202 S390 196 480 210 V234 H0Z" fill="#6f9a7c"/><path d="M60 178 C100 70 170 40 215 78 S350 130 400 138" fill="none" stroke="#1f3a2d" stroke-width="2.5" stroke-dasharray="3 8" stroke-linecap="round"/><g fill="#c8693f" stroke="#fff" stroke-width="3"><circle cx="60" cy="178" r="8"/><circle cx="215" cy="78" r="8"/><circle cx="400" cy="138" r="8"/></g><g font-family="Inter,sans-serif" font-weight="600" font-size="11" letter-spacing="3" fill="#1f3a2d" text-anchor="middle"><text x="60" y="158">MEXICO</text><text x="215" y="58">EUROPE</text><text x="400" y="118">EGYPT</text></g></svg>
 </section>
 <section class="workspace" id="places">
 <div class="sectionHead">
@@ -221,7 +220,7 @@ fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D
   const posts=d.items.filter(x=>x.type==='post').length,replies=d.items.filter(x=>x.type==='reply').length;
   const countries=new Set(d.items.map(x=>x.country).filter(c=>c&&c!=='待分類')).size;
   const dates=d.items.map(x=>x.date).filter(Boolean).sort();
-  $('#stats').innerHTML='<div class="stat"><b>'+posts+'</b><small>篇貼文</small></div>'
+  const statsEl=$('#stats');if(statsEl)statsEl.innerHTML='<div class="stat"><b>'+posts+'</b><small>篇貼文</small></div>'
     +'<div class="stat"><b>'+countries+'</b><small>個國家／地區</small></div>'
     +'<div class="stat"><b>'+(dates[0]||'').slice(0,4)+'–'+(dates[dates.length-1]||'').slice(0,4)+'</b><small>紀錄年份</small></div>';
   $('#syncNote').textContent='最後同步：'+(d.last_sync||'')+'。'+(d.sync_note||'');
